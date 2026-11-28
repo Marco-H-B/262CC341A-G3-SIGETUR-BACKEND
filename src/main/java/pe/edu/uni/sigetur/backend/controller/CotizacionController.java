@@ -155,4 +155,27 @@ public class CotizacionController {
         }
         return ResponseEntity.ok(cotizacionResponse);
     }
+
+    /** PUT /api/v1/cotizaciones/{id}/reajustar --- CUS03.1: nueva version REAJUSTADA. */
+    @PutMapping(path = "/{id}/reajustar")
+    public ResponseEntity<?> reajustarCotizacion(
+            @PathVariable("id") Long id, @RequestBody CotizacionRequest request) {
+        logger.info(">reajustar " + id);
+        CotizacionResponse cotizacionResponse;
+        try {
+            cotizacionResponse = cotizacionService.reajustarCotizacion(id, request);
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ErrorResponse.builder().message(e.getMessage()).build());
+        } catch (Exception e) {
+            logger.error("Error Inesperado", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ErrorResponse.builder().message(e.getMessage()).build());
+        }
+        if (cotizacionResponse == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ErrorResponse.builder().message("No se ubico la Cotizacion " + id).build());
+        }
+        return ResponseEntity.ok(cotizacionResponse);
+    }
 }

@@ -218,4 +218,70 @@ public class CotizacionService {
         return CotizacionResponse.fromEntity(cotizacionRepository.save(c),
                 itemCotizacionRepository.findByCotizacionIdCotizacion(id));
     }
+
+    /** CUS03.1: el agente reajusta una cotizacion OBSERVADA creando una nueva version. */
+    @Transactional
+    public CotizacionResponse reajustarCotizacion(Long id, CotizacionRequest request) {
+        Cotizacion original = cotizacionRepository.findById(id).orElse(null);
+        if (original == null) {
+            return null;
+        }
+        if (original.getEstado() != EstadoCotizacion.OBSERVADA) {
+            throw new IllegalStateException("Solo se puede reajustar una cotizacion OBSERVADA");
+        }
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("El reajuste debe incluir al menos un servicio");
+        }
+
+        // nueva version sobre el mismo codigo
+        Cotizacion reajuste = Cotizacion.builder()
+                .codigoCotizacion(original.getCodigoCotizacion())
+                .version(original.getVersion() + 1)
+                .solicitud(original.getSolicitud())
+                .agente(original.getAgente())
+                .versionAnterior(original)
+                .fechaEmision(OffsetDateTime.now())
+                .fechaVencimiento(OffsetDateTime.now().plusDays(7))
+                .margenComercial(original.getMargenComercial())
+                .estado(EstadoCotizacion.REAJUSTADA)
+                .build();
+
+        BigDecimal costoBaseTotal = BigDecimal.ZERO;
+        List<ItemCotizacion> items = new ArrayList<>();
+        for (ItemCotizacionRequest itemRequest : request.getItems()) {
+            ServicioTuristico servicio = servicioTuristicoRepository
+                    .findById(itemRequest.getIdServicio()).orElse(null);
+            if (servicio == null) {
+                throw new IllegalArgumentException("No existe el servicio " + itemRequest.getIdServicio());
+            }
+            int cantidad = (itemRequest.getCantidad() != null && itemRequest.getCantidad() > 0)
+                    ? itemRequest.getCantidad() : 1;
+            BigDecimal costoUnitario = (itemRequest.getCostoUnitario() != null
+                    && itemRequest.getCostoUnitario().signum() >= 0)
+                    ? itemRequest.getCostoUnitario()
+                    : servicio.getCostoBase();
+            BigDecimal subtotal = costoUnitario.multiply(BigDecimal.valueOf(cantidad));
+            items.add(ItemCotizacion.builder()
+                    .cotizacion(reajuste)
+                    .servicio(servicio)
+                    .concepto(itemRequest.getConcepto() != null
+                            ? itemRequest.getConcepto()
+                            : servicio.getNombreServicio())
+                    .cantidad(cantidad)
+                    .costoUnitario(costoUnitario)
+                    .subtotal(subtotal)
+                    .build());
+            costoBaseTotal = costoBaseTotal.add(subtotal);
+        }
+
+        reajuste.setCostoBaseTotal(costoBaseTotal);
+        reajuste.setTotalCotizacion(costoBaseTotal
+                .multiply(BigDecimal.ONE.add(reajuste.getMargenComercial()))
+                .setScale(2, RoundingMode.HALF_UP));
+
+        reajuste = cotizacionRepository.save(reajuste);
+        items = itemCotizacionRepository.saveAll(items);
+
+        return CotizacionResponse.fromEntity(reajuste, items);
+    }
 }
