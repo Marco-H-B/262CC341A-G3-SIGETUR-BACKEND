@@ -8,12 +8,14 @@ import pe.edu.uni.sigetur.backend.dto.CancelacionRequest;
 import pe.edu.uni.sigetur.backend.model.AgenteReceptivo;
 import pe.edu.uni.sigetur.backend.model.Cotizacion;
 import pe.edu.uni.sigetur.backend.model.ItemCotizacion;
+import pe.edu.uni.sigetur.backend.model.Observacion;
 import pe.edu.uni.sigetur.backend.model.ServicioTuristico;
 import pe.edu.uni.sigetur.backend.model.SolicitudPaquete;
 import pe.edu.uni.sigetur.backend.model.enums.EstadoCotizacion;
 import pe.edu.uni.sigetur.backend.repository.AgenteReceptivoRepository;
 import pe.edu.uni.sigetur.backend.repository.CotizacionRepository;
 import pe.edu.uni.sigetur.backend.repository.ItemCotizacionRepository;
+import pe.edu.uni.sigetur.backend.repository.ObservacionRepository;
 import pe.edu.uni.sigetur.backend.repository.ServicioTuristicoRepository;
 import pe.edu.uni.sigetur.backend.repository.SolicitudPaqueteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +52,9 @@ public class CotizacionService {
 
     @Autowired
     AgenteReceptivoRepository agenteReceptivoRepository;
+
+    @Autowired
+    ObservacionRepository observacionRepository;
 
     /** Lista las cotizaciones por estado (las que evalua el socio en el CUS04). */
     @Transactional(readOnly = true)
@@ -194,7 +199,13 @@ public class CotizacionService {
             throw new IllegalStateException("Solo se puede observar una cotizacion EMITIDA o REAJUSTADA");
         }
         c.setEstado(EstadoCotizacion.OBSERVADA);
-        return CotizacionResponse.fromEntity(cotizacionRepository.save(c),
+        Cotizacion guardada = cotizacionRepository.save(c);
+        observacionRepository.save(Observacion.builder()
+                .cotizacion(guardada)
+                .detalleObservacion(request.getDetalle().trim())
+                .remitente("SOCIO")
+                .build());
+        return CotizacionResponse.fromEntity(guardada,
                 itemCotizacionRepository.findByCotizacionIdCotizacion(id));
     }
 
