@@ -1,4 +1,4 @@
-package pe.edu.uni.sigetur.sigetur.backend;
+package pe.edu.uni.sigetur.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
