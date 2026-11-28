@@ -29,6 +29,9 @@ SPRING_DATASOURCE_PASSWORD=tu_password
 # Verificar compilación
 .\mvnw.cmd test-compile
 
+# Ejecutar pruebas
+.\mvnw.cmd test
+
 # Arrancar servidor
 .\mvnw.cmd spring-boot:run
 ```
@@ -75,5 +78,8 @@ Usar prefijos en mayúsculas y en español:
 Arquitectura por capas en `pe.edu.uni.sigetur.backend`:
 `util` -> `model` -> `repository` -> `dto` -> `service` -> `controller`
 
-- **CUN-02:** Cotizar Paquete Turístico a Medida (`solicitud_paquete`, `cotizacion`, `item_cotizacion`)
+- **CUN-02:** Cotizar Paquete Turístico a Medida (`solicitud_paquete`, `servicio_turistico`, `cotizacion`, `item_cotizacion`, `observacion`)
+  - Endpoints: `/api/v1/servicios`, `/api/v1/solicitudes`, `/api/v1/cotizaciones`
 - **CUN-03:** Gestionar Venta y Pago de Paquete (`pago`, `constancia_viaje`)
+  - Endpoints: `/api/v1/pagos`, `/api/v1/constancias`
+- **Pruebas rápidas:** Ver [demo.http](demo.http) con ejemplos JSON listos para Swagger UI (`/docs`) o VS Code REST Client.
