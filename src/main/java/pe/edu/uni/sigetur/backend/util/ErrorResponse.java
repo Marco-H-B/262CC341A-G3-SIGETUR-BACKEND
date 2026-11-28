@@ -1,4 +1,4 @@
-package pe.eedu.uni.sigetur.backend.util;
+package pe.edu.uni.sigetur.backend.util;
 
 import lombok.Builder;
 import lombok.Data;
