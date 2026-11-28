@@ -1,0 +1,104 @@
+### 1. Catalogo de Servicios Turisticos (disponibles)
+GET http://localhost:8080/api/v1/servicios
+
+### 2. CUN-02: Registrar nueva Solicitud de Paquete (idCliente = 1 existe en BD)
+POST http://localhost:8080/api/v1/solicitudes
+Content-Type: application/json
+
+{
+  "idCliente": 1,
+  "destino": "Cusco - Valle Sagrado",
+  "numPasajeros": 2,
+  "fechaPartida": "2026-12-15T08:00:00-05:00",
+  "fechaRegreso": "2026-12-19T18:00:00-05:00",
+  "categoriaHotel": "4 Estrellas",
+  "preferencias": "Incluye guiado en espanol y traslados",
+  "presupuestoAprox": 2500.00
+}
+
+### 3. CUN-02: Emitir Cotizacion v1 (idAgente = 3, servicios 1, 2, 3 existen en BD)
+### Reemplaza idSolicitud por el id devuelto en el paso 2 (o usa 1)
+POST http://localhost:8080/api/v1/cotizaciones
+Content-Type: application/json
+
+{
+  "idSolicitud": 1,
+  "idAgente": 3,
+  "fechaVencimiento": "2026-12-05T23:59:00-05:00",
+  "items": [
+    {
+      "idServicio": 1,
+      "concepto": "Bus Turistico Lima-Puno",
+      "cantidad": 2,
+      "costoUnitario": 120.00
+    },
+    {
+      "idServicio": 2,
+      "concepto": "Hotel Sol Plaza Puno 3 noches",
+      "cantidad": 2,
+      "costoUnitario": 180.00
+    },
+    {
+      "idServicio": 3,
+      "concepto": "Tour Islas Flotantes Uros",
+      "cantidad": 2,
+      "costoUnitario": 90.00
+    }
+  ]
+}
+
+### 4. CUN-02: Observar Cotizacion EMITIDA (idCotizacion = 2 existe en BD en estado EMITIDA)
+PUT http://localhost:8080/api/v1/cotizaciones/2/observar
+Content-Type: application/json
+
+{
+  "detalle": "Por favor incluir tambien el bus de retorno Cusco-Lima"
+}
+
+### 5. CUN-02: Reajustar Cotizacion OBSERVADA (crea v2 en estado REAJUSTADA)
+PUT http://localhost:8080/api/v1/cotizaciones/2/reajustar
+Content-Type: application/json
+
+{
+  "idSolicitud": 1,
+  "idAgente": 3,
+  "fechaVencimiento": "2026-12-06T23:59:00-05:00",
+  "items": [
+    {
+      "idServicio": 1,
+      "concepto": "Bus Turistico Lima-Puno",
+      "cantidad": 2,
+      "costoUnitario": 120.00
+    },
+    {
+      "idServicio": 4,
+      "concepto": "Bus Cusco-Lima retorno",
+      "cantidad": 2,
+      "costoUnitario": 130.00
+    }
+  ]
+}
+
+### 6. CUN-02: Aprobar Cotizacion (usa el id de la v2 devuelta en el paso 5)
+PUT http://localhost:8080/api/v1/cotizaciones/2/aprobar
+
+### 7. CUN-03: Pagar Cotizacion APROBADA (idCotizacion = 1 ya esta APROBADA con total 1932.00)
+POST http://localhost:8080/api/v1/pagos
+Content-Type: application/json
+
+{
+  "idCotizacion": 1,
+  "codigoOperacion": "OP-20261128-0001",
+  "montoTotal": 1932.00,
+  "metodoPago": "TARJETA",
+  "tipoComprobante": "BOLETA_ELECTRONICA"
+}
+
+### 8. CUN-03: Emitir Constancia de Viaje (usa el idPago devuelto en el paso 7)
+POST http://localhost:8080/api/v1/constancias
+Content-Type: application/json
+
+{
+  "idPago": 1,
+  "detalleServicios": "Bus Turistico Lima-Puno, Hotel Sol Plaza Puno 3 noches, Tour Islas Flotantes Uros"
+}
