@@ -1,5 +1,24 @@
 ### 1. Catalogo de Servicios Turisticos (disponibles)
 GET http://localhost:8080/api/v1/servicios
+{
+  "idServicio": 1,
+  "nombreServicio": "Bus Turistico Lima-Puno",
+  "proveedor": "Cruz del Sur",
+  "costoBase": 120,
+  "categoria": "TRANSPORTE",
+  "estadoDisponible": true,
+  "descripcion": "Tramo enterprises Lima-Puno"
+}
+
+{
+  "idServicio": 4,
+  "nombreServicio": "Bus Cusco-Lima retorno",
+  "proveedor": "Cruz del Sur",
+  "costoBase": 130,
+  "categoria": "TRANSPORTE",
+  "estadoDisponible": true,
+  "descripcion": "Tramo retorno Cusco-Lima"
+}
 
 ### 2. CUN-02: Registrar nueva Solicitud de Paquete (idCliente = 1 existe en BD)
 POST http://localhost:8080/api/v1/solicitudes
